@@ -43,16 +43,16 @@ def process_match_actions(match_id, _events_list, home_team_id):
                 extra[key] = e[key]
         
         processed.append({
-            'event_id': e.get('id'),
-            'game_id': match_id,
-            'period_id': e.get('period'), # renamed to period_id for socceraction
-            'minute': e.get('minute'),
-            'second': e.get('second'),
-            'team_id': e.get('team', {}).get('id') if isinstance(e.get('team'), dict) else e.get('team_id'),
-            'team_name': e.get('team', {}).get('name') if isinstance(e.get('team'), dict) else e.get('team'),
-            'player_id': e.get('player', {}).get('id') if isinstance(e.get('player'), dict) else e.get('player_id'),
-            'player_name': e.get('player', {}).get('name') if isinstance(e.get('player'), dict) else e.get('player'),
-            'type_name': e.get('type', {}).get('name') if isinstance(e.get('type'), dict) else e.get('type'),
+            'event_id': str(e.get('id', '')),
+            'game_id': int(match_id),
+            'period_id': int(e.get('period', 0)),
+            'minute': int(e.get('minute', 0)),
+            'second': int(e.get('second', 0)),
+            'team_id': int(e.get('team', {}).get('id', 0)) if isinstance(e.get('team'), dict) else int(e.get('team_id', 0)),
+            'team_name': str(e.get('team', {}).get('name', '')) if isinstance(e.get('team'), dict) else str(e.get('team', '')),
+            'player_id': float(e.get('player', {}).get('id', np.nan)) if isinstance(e.get('player'), dict) else float(e.get('player_id', np.nan)),
+            'player_name': str(e.get('player', {}).get('name', '')) if isinstance(e.get('player'), dict) else str(e.get('player', '')),
+            'type_name': str(e.get('type', {}).get('name', '')) if isinstance(e.get('type'), dict) else str(e.get('type', '')),
             'location': e.get('location'),
             'extra': extra
         })
@@ -64,7 +64,6 @@ def process_match_actions(match_id, _events_list, home_team_id):
         if not actions.empty:
             metadata = df_events[['event_id', 'team_name', 'player_name', 'minute', 'second']].rename(columns={'event_id': 'original_event_id'})
             actions = actions.merge(metadata, on='original_event_id', how='left')
-            # SPADL actions have period_id by default
             actions['time_seconds'] = ((actions['period_id'] - 1) * 2700) + (actions['minute'] * 60) + actions['second']
     except Exception as e:
         st.error(f"Error converting to SPADL: {e}")
