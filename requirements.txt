@@ -1,0 +1,9 @@
+streamlit
+pandas
+numpy
+plotly
+matplotlib
+mplsoccer
+sqlalchemy
+statsbombpy
+socceraction
