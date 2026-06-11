@@ -6,4 +6,6 @@ matplotlib
 mplsoccer
 sqlalchemy
 statsbombpy
-socceraction
+socceraction>=1.5.0
+lxml>=5.2.2
+pandera
