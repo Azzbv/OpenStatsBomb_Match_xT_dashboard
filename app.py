@@ -1,24 +1,9 @@
-import os
-os.environ["DISABLE_PANDERA_IMPORT_WARNING"] = "True"
+import src.compat  # noqa: F401  -- pandera shim; must run before socceraction imports
 
 import streamlit as st
 import pandas as pd
-import pandera as pa
 import numpy as np
 import plotly.express as px
-
-if not hasattr(pa, "SchemaModel") and hasattr(pa, "DataFrameModel"):
-    pa.SchemaModel = pa.DataFrameModel
-
-_original_field = pa.Field
-def _patched_field(*args, **kwargs):
-    if 'allow_duplicates' in kwargs:
-        kwargs['unique'] = not kwargs.pop('allow_duplicates')
-    return _original_field(*args, **kwargs)
-
-if not hasattr(pa.Field, '_is_patched'):
-    _patched_field._is_patched = True
-    pa.Field = _patched_field
 
 from src.loaders import load_competitions, load_matches, load_events, load_lineups
 from src.processing import process_match_actions, get_player_match_stats

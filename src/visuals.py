@@ -6,13 +6,15 @@ import numpy as np
 def plot_xt_heatmap(zone_xt_df):
     pitch = Pitch(pitch_type='statsbomb', line_color='#7c7c7c', pitch_color='#ffffff', goal_type='box')
     fig, ax = pitch.draw(figsize=(12, 8))
-    
+
     heatmap_data = np.zeros((8, 12))
     for _, row in zone_xt_df.iterrows():
         x, y = int(row['start_zone_x']), int(row['start_zone_y'])
         if 0 <= x < 12 and 0 <= y < 8:
             heatmap_data[y, x] = row['total_xt']
-            
+
+    # Zone bins are SPADL (105x68) indices drawn across the 120x80 statsbomb
+    # pitch; cells map by proportion, so the relative pattern is preserved.
     bin_statistic = {'statistic': heatmap_data, 'x_grid': np.linspace(0, 120, 13), 'y_grid': np.linspace(0, 80, 9)}
     pcm = pitch.heatmap(bin_statistic, ax=ax, cmap='YlOrRd', edgecolors='#e6e9ef', alpha=0.85)
     

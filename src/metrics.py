@@ -24,8 +24,9 @@ def get_player_xt_summary(xt_actions_df, match_stats_df=None):
     if match_stats_df is not None and not match_stats_df.empty:
         minutes = match_stats_df.groupby('player_id')['minutes_played'].sum().reset_index()
         summary = summary.merge(minutes, on='player_id', how='left')
-        summary['xt_per_90'] = (summary['total_xt'] / summary['minutes_played']) * 90
-        
+        safe_minutes = summary['minutes_played'].fillna(90).clip(lower=1)
+        summary['xt_per_90'] = (summary['total_xt'] / safe_minutes) * 90
+
     return summary.sort_values('total_xt', ascending=False)
 
 def get_team_xt_by_match(xt_actions_df):
@@ -59,7 +60,8 @@ def get_temporal_xt(xt_actions_df):
         return pd.DataFrame(), pd.DataFrame()
         
     df = xt_actions_df.copy()
-    df['half'] = np.where(df['time_seconds'] <= 2700, 1, 2)
+    # Classify by period_id, not a 45:00 cutoff, so stoppage time isn't misfiled.
+    df['half'] = np.where(df['period_id'] <= 1, 1, 2)
     half_xt = df.groupby('half')['xt_added'].sum().reset_index()
     half_xt.columns = ['half', 'total_xt']
     
