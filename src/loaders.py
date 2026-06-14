@@ -2,8 +2,7 @@ import streamlit as st
 from statsbombpy import sb
 import pandas as pd
 
-# cache_data (not cache_resource): these return serializable data and each
-# consumer should get its own copy rather than a shared mutable object.
+# cache_data (not cache_resource): each consumer gets its own copy of the data.
 
 @st.cache_data(show_spinner=False)
 def load_competitions():
